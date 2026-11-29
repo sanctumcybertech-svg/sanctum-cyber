@@ -1,5 +1,6 @@
 import { getDb, schema } from "@/lib/db";
 import { apiError, json, readJson } from "@/lib/api";
+import { sendNotification } from "@/lib/mailer";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { checkSpam, isSameOrigin } from "@/lib/spam";
 import { contactSchema, flattenErrors } from "@/lib/validation";
@@ -24,11 +25,26 @@ export async function POST(req: Request) {
   const spam = await checkSpam({ website: d.website, startedAt: d.startedAt, turnstileToken: d.turnstileToken, ip });
   if (spam) return apiError(400, spam);
 
+  let saved = true;
   try {
     await getDb().insert(schema.contactMessages).values({ name: d.name, email: d.email, subject: d.subject, message: d.message });
   } catch (err) {
     console.error("[contact] insert failed", err);
-    return apiError(500, "We couldn't send your message right now. Please try again shortly.");
+    saved = false;
   }
+
+  // Email the team. If the database save failed but the email went out, the message is not lost.
+  const mailed = await sendNotification({
+    subject: `Contact message: ${d.subject}`,
+    replyTo: d.email,
+    fields: [
+      ["Name", d.name],
+      ["Email", d.email],
+      ["Subject", d.subject],
+      ["Message", d.message],
+      ["Saved to database", saved ? "yes" : "NO (check server logs)"],
+    ],
+  });
+  if (!saved && !mailed) return apiError(500, "We couldn't send your message right now. Please try again shortly.");
   return json({ ok: true, message: "Thanks for reaching out. We'll get back to you soon." }, 201);
 }

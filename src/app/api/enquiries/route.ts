@@ -1,5 +1,6 @@
 import { getDb, schema } from "@/lib/db";
 import { apiError, json, readJson } from "@/lib/api";
+import { sendNotification } from "@/lib/mailer";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { checkSpam, isSameOrigin } from "@/lib/spam";
 import { enquirySchema, flattenErrors } from "@/lib/validation";
@@ -24,6 +25,7 @@ export async function POST(req: Request) {
   const spam = await checkSpam({ website: d.website, startedAt: d.startedAt, turnstileToken: d.turnstileToken, ip });
   if (spam) return apiError(400, spam);
 
+  let saved = true;
   try {
     await getDb().insert(schema.enquiries).values({
       fullName: d.fullName,
@@ -38,7 +40,25 @@ export async function POST(req: Request) {
     });
   } catch (err) {
     console.error("[enquiries] insert failed", err);
-    return apiError(500, "We couldn't save your enquiry right now. Please try again shortly.");
+    saved = false;
   }
+
+  // Email the team. If the database save failed but the email went out, the lead is not lost.
+  const mailed = await sendNotification({
+    subject: `New enquiry: ${d.fullName} - ${d.interestedCourse}`,
+    replyTo: d.email,
+    fields: [
+      ["Name", d.fullName],
+      ["Email", d.email],
+      ["Mobile", d.mobile],
+      ["Qualification", d.qualification],
+      ["Employment status", d.employmentStatus],
+      ["Interested course", d.interestedCourse],
+      ["Learning mode", d.learningMode],
+      ["Message", d.message],
+      ["Saved to database", saved ? "yes" : "NO (check server logs)"],
+    ],
+  });
+  if (!saved && !mailed) return apiError(500, "We couldn't save your enquiry right now. Please try again shortly.");
   return json({ ok: true, message: "Thank you! Your enquiry has been received. Our team will contact you soon." }, 201);
 }
