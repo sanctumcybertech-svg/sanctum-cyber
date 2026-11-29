@@ -16,7 +16,8 @@ export function useFormSubmit(endpoint: string) {
   async function submit(payload: Record<string, unknown>) {
     setState({ status: "submitting", fieldErrors: {} });
     try {
-      const res = await fetch(endpoint, {
+      // NEXT_PUBLIC_API_BASE points a static (GitHub Pages) build at a separately hosted backend.
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_BASE ?? ""}${endpoint}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...payload, startedAt: startedAt.current || Date.now() }),

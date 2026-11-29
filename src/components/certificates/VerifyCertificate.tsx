@@ -28,7 +28,7 @@ export function VerifyCertificate({ initialId = "" }: { initialId?: string }) {
     setError(undefined);
     setLoading(true);
     try {
-      const res = await fetch(`/api/certificates/verify?id=${encodeURIComponent(value)}`, { cache: "no-store" });
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_BASE ?? ""}/api/certificates/verify?id=${encodeURIComponent(value)}`, { cache: "no-store" });
       const data = (await res.json()) as { ok: boolean; message?: string; result?: Result };
       if (!res.ok || !data.ok || !data.result) setError(data.message ?? "Verification failed. Please try again.");
       else setResult(data.result);
