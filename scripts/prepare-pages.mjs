@@ -4,7 +4,7 @@
 // Run only in CI, never in your working copy:  node scripts/prepare-pages.mjs
 import { readFileSync, rmSync, writeFileSync } from "node:fs";
 
-for (const p of ["src/app/admin", "src/app/api", "src/proxy.ts"]) {
+for (const p of ["src/app/admin", "src/app/api", "src/components/admin", "src/proxy.ts"]) {
   rmSync(p, { recursive: true, force: true });
 }
 

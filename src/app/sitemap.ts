@@ -13,3 +13,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...articles.map((a) => ({ url: `${base}/resources/${a.slug}`, lastModified: new Date(a.publishedAt), changeFrequency: "yearly" as const, priority: 0.6 })),
   ];
 }
+
+export const dynamic = "force-static";
