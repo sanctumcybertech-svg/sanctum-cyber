@@ -1,9 +1,8 @@
+
 name: Deploy to GitHub Pages
 
-# Publishes the PUBLIC marketing pages as a static site at
-# https://<owner>.github.io/<repo>/. GitHub Pages cannot run a server, so the
-# admin area, API routes and database are not part of this build.
-# See scripts/prepare-pages.mjs.
+# Publishes the PUBLIC marketing pages as a static site.
+# Admin, API routes and database are not part of this build.
 
 on:
   push:
@@ -23,10 +22,12 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+
     env:
       PAGES_EXPORT: "1"
-      PAGES_BASE_PATH: /${{ github.event.repository.name }}
-      NEXT_PUBLIC_SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+      PAGES_BASE_PATH: ""
+      NEXT_PUBLIC_SITE_URL: "https://sanctumcyber.in"
+
     steps:
       - uses: actions/checkout@v4
 
@@ -50,9 +51,12 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
