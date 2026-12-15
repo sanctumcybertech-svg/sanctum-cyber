@@ -1,4 +1,3 @@
-
 name: Deploy to GitHub Pages
 
 # Publishes the PUBLIC marketing pages as a static site.
@@ -27,6 +26,15 @@ jobs:
       PAGES_EXPORT: "1"
       PAGES_BASE_PATH: ""
       NEXT_PUBLIC_SITE_URL: "https://sanctumcyber.in"
+      NEXT_PUBLIC_CONTACT_EMAIL: ${{ vars.NEXT_PUBLIC_CONTACT_EMAIL }}
+      NEXT_PUBLIC_CONTACT_PHONE: ${{ vars.NEXT_PUBLIC_CONTACT_PHONE }}
+      NEXT_PUBLIC_CONTACT_WHATSAPP: ${{ vars.NEXT_PUBLIC_CONTACT_WHATSAPP }}
+      NEXT_PUBLIC_CONTACT_LOCATION: ${{ vars.NEXT_PUBLIC_CONTACT_LOCATION }}
+      NEXT_PUBLIC_SOCIAL_LINKEDIN: ${{ vars.NEXT_PUBLIC_SOCIAL_LINKEDIN }}
+      NEXT_PUBLIC_SOCIAL_INSTAGRAM: ${{ vars.NEXT_PUBLIC_SOCIAL_INSTAGRAM }}
+      NEXT_PUBLIC_LOGO_PATH: ${{ vars.NEXT_PUBLIC_LOGO_PATH }}
+      NEXT_PUBLIC_CERT_SIGNATORY_NAME: ${{ vars.NEXT_PUBLIC_CERT_SIGNATORY_NAME }}
+      NEXT_PUBLIC_CERT_SIGNATORY_TITLE: ${{ vars.NEXT_PUBLIC_CERT_SIGNATORY_TITLE }}
 
     steps:
       - uses: actions/checkout@v4
@@ -59,4 +67,3 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
-
