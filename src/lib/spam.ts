@@ -33,14 +33,31 @@ export async function checkSpam({
   }
 }
 
-/** Rejects cross-site POSTs to JSON endpoints (defence in depth alongside SameSite cookies). */
-export function isSameOrigin(req: Request) {
-  const origin = req.headers.get("origin");
-  if (!origin) return false;
-  const host = req.headers.get("x-forwarded-host") ?? req.headers.get("host");
+/**
+ * Returns the allowed request origin.
+ * Same-origin Railway requests are accepted, as are requests from the public
+ * Sanctum website configured in NEXT_PUBLIC_SITE_URL.
+ */
+export function getAllowedOrigin(req: Request): string | null {
+  const originHeader = req.headers.get("origin");
+  if (!originHeader) return null;
+
   try {
-    return new URL(origin).host === host;
+    const origin = new URL(originHeader);
+    const host = (req.headers.get("x-forwarded-host") ?? req.headers.get("host") ?? "").split(",")[0].trim();
+
+    if (host && origin.host.toLowerCase() === host.toLowerCase()) return origin.origin;
+
+    const configuredSiteUrl = process.env.NEXT_PUBLIC_SITE_URL;
+    if (configuredSiteUrl && origin.origin === new URL(configuredSiteUrl).origin) return origin.origin;
   } catch {
-    return false;
+    return null;
   }
+
+  return null;
+}
+
+/** Rejects untrusted cross-site POSTs while allowing the configured public website. */
+export function isSameOrigin(req: Request) {
+  return getAllowedOrigin(req) !== null;
 }
