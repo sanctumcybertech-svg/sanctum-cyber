@@ -26,6 +26,7 @@ jobs:
       PAGES_EXPORT: "1"
       PAGES_BASE_PATH: ""
       NEXT_PUBLIC_SITE_URL: "https://sanctumcyber.in"
+      NEXT_PUBLIC_API_BASE: "https://sanctum-cyber-web-app-production.up.railway.app"
       NEXT_PUBLIC_CONTACT_EMAIL: "Sanctumcyber.tech@gmail.com"
       NEXT_PUBLIC_CONTACT_PHONE: "+91 9597440038"
       NEXT_PUBLIC_CONTACT_WHATSAPP: "919597440038"
